@@ -36,6 +36,12 @@ export function useCreateBillingCheckoutMutation() {
   });
 }
 
+export function usePreviewBillingSubscriptionMutation() {
+  return useMutation({
+    mutationFn: (input: BillingCheckoutInput) => billingService.previewSubscriptionChange(input),
+  });
+}
+
 export function useCreateBillingOneTimePurchaseMutation() {
   const queryClient = useQueryClient();
   return useMutation({

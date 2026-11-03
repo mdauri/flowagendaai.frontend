@@ -8,6 +8,7 @@ import type {
   BillingOneTimePurchase,
   BillingPaymentsResponse,
   BillingStatusResponse,
+  BillingSubscriptionPreview,
   OneTimePurchaseSetupStatus,
   SystemAdminOneTimePurchasesResponse,
   SystemAdminBillingTenantSummary,
@@ -24,6 +25,13 @@ export const billingService = {
 
   async createCheckout(input: BillingCheckoutInput = {}): Promise<BillingCheckoutResponse> {
     return httpClient<BillingCheckoutResponse>("/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
+
+  async previewSubscriptionChange(input: BillingCheckoutInput): Promise<BillingSubscriptionPreview> {
+    return httpClient<BillingSubscriptionPreview>("/billing/subscription/preview", {
       method: "POST",
       body: JSON.stringify(input),
     });
