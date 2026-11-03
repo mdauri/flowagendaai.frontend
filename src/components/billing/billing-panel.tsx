@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { AlertTriangle, CreditCard, Loader2, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/flow/button";
@@ -10,6 +10,7 @@ import {
   useCancelBillingSubscriptionMutation,
   useCreateBillingCheckoutMutation,
   useCreateBillingOneTimePurchaseMutation,
+  usePreviewBillingSubscriptionMutation,
   useUpdateBillingCustomerMutation,
 } from "@/hooks/use-billing-query";
 import { ApiError } from "@/types/api";
@@ -43,6 +44,7 @@ export function BillingPanel() {
   const statusQuery = useBillingStatusQuery();
   const paymentsQuery = useBillingPaymentsQuery();
   const checkoutMutation = useCreateBillingCheckoutMutation();
+  const previewMutation = usePreviewBillingSubscriptionMutation();
   const oneTimeMutation = useCreateBillingOneTimePurchaseMutation();
   const cancelMutation = useCancelBillingSubscriptionMutation();
   const updateCustomerMutation = useUpdateBillingCustomerMutation();
@@ -51,19 +53,65 @@ export function BillingPanel() {
   const [additionalProfessionals, setAdditionalProfessionals] = useState(0);
   const [whatsappAddon, setWhatsappAddon] = useState(false);
   const [checkoutLinks, setCheckoutLinks] = useState<string[]>([]);
+  const [annualPreview, setAnnualPreview] = useState<Awaited<ReturnType<typeof previewMutation.mutateAsync>> | null>(null);
+  const checkoutOperationKey = useRef<string | null>(null);
 
   async function handleCheckout() {
+    const currentStatus = statusQuery.data;
+    const annualActive = currentStatus?.subscription.status === "ACTIVE" &&
+      currentStatus.recurring.items.some((item) => item.cycle === "YEARLY");
+    const currentAdditionalProfessionals = currentStatus?.seats.additionalProfessionals ?? 0;
+    const currentWhatsappAddon = currentStatus?.recurring.items.some((item) => item.productCode === "WHATSAPP_ADDON") ?? false;
+    const annualAdditionRequested = annualActive && (
+      additionalProfessionals > currentAdditionalProfessionals ||
+      (!currentWhatsappAddon && whatsappAddon)
+    );
+    const annualRemovalRequested = annualActive && (
+      additionalProfessionals < currentAdditionalProfessionals ||
+      (currentWhatsappAddon && !whatsappAddon)
+    );
+    if (annualAdditionRequested && annualRemovalRequested) {
+      setAnnualPreview({
+        applicable: true,
+        status: "BLOCKED",
+        daysRemaining: null,
+        periodDays: null,
+        charge: 0,
+        renewalTotal: null,
+        message: "Combine inclusoes e remocoes em alteracoes separadas.",
+      });
+      return;
+    }
+    const changeRequested = annualActive && (
+      additionalProfessionals !== currentAdditionalProfessionals ||
+      whatsappAddon !== currentWhatsappAddon
+    );
+    if (annualPreview?.status === "BLOCKED") return;
+    if (changeRequested && !annualPreview) {
+      const preview = await previewMutation.mutateAsync({ basePlan: "AGENDORO_ANNUAL", additionalProfessionals, whatsappAddon });
+      setAnnualPreview(preview);
+      return;
+    }
     const result = await checkoutMutation.mutateAsync({
       basePlan,
       additionalProfessionals,
       whatsappAddon,
+      idempotencyKey:
+        checkoutOperationKey.current ??
+        (checkoutOperationKey.current =
+          globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`),
     });
     const links = result.checkoutUrls ?? [result.checkoutUrl];
     if (links.length > 1) {
       setCheckoutLinks(links);
       return;
     }
-    window.location.assign(result.checkoutUrl);
+    setAnnualPreview(null);
+    if (result.checkoutUrl) {
+      window.location.assign(result.checkoutUrl);
+    } else {
+      await statusQuery.refetch();
+    }
   }
 
   async function handleOneTimePurchase(productCode: "ASSISTED_ONBOARDING" | "WHATSAPP_ONBOARDING") {
@@ -304,7 +352,11 @@ export function BillingPanel() {
                 <select
                   className="mt-2 w-full rounded-md border border-[var(--theme-border-subtle)] bg-transparent p-2 text-sm"
                   value={basePlan}
-                  onChange={(event) => setBasePlan(event.target.value as "AGENDORO_MONTHLY" | "AGENDORO_ANNUAL")}
+                  onChange={(event) => {
+                    checkoutOperationKey.current = null;
+                    setAnnualPreview(null);
+                    setBasePlan(event.target.value as "AGENDORO_MONTHLY" | "AGENDORO_ANNUAL");
+                  }}
                 >
                   <option value="AGENDORO_MONTHLY">Mensal R$97</option>
                   <option value="AGENDORO_ANNUAL">Anual R$970</option>
@@ -317,16 +369,24 @@ export function BillingPanel() {
                   min={0}
                   type="number"
                   value={additionalProfessionals}
-                  onChange={(event) => setAdditionalProfessionals(Math.max(0, Number(event.target.value) || 0))}
+                  onChange={(event) => {
+                    checkoutOperationKey.current = null;
+                    setAnnualPreview(null);
+                    setAdditionalProfessionals(Math.max(0, Number(event.target.value) || 0));
+                  }}
                 />
               </label>
               <label className="flex items-center gap-2 pt-7 text-sm font-semibold text-[var(--theme-text-primary)]">
                 <input
                   type="checkbox"
                   checked={whatsappAddon}
-                  onChange={(event) => setWhatsappAddon(event.target.checked)}
+                  onChange={(event) => {
+                    checkoutOperationKey.current = null;
+                    setAnnualPreview(null);
+                    setWhatsappAddon(event.target.checked);
+                  }}
                 />
-                WhatsApp R$100/mes
+                WhatsApp {basePlan === "AGENDORO_ANNUAL" ? "R$1.200/ano" : "R$100/mes"}
               </label>
             </div>
           </div>
@@ -336,7 +396,7 @@ export function BillingPanel() {
               type="button"
               size="md"
               onClick={() => void handleCheckout()}
-              disabled={!status.enabled || isBillingExempt || checkoutMutation.isPending}
+              disabled={!status.enabled || isBillingExempt || checkoutMutation.isPending || previewMutation.isPending}
             >
               {checkoutMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <CreditCard size={16} />}
               {checkoutLabel}
@@ -354,6 +414,22 @@ export function BillingPanel() {
             ) : null}
           </div>
 
+          {annualPreview ? (
+            <div className="mt-4 rounded-md border border-sky-300/40 bg-sky-950/20 p-4 text-sm">
+              <p className="font-semibold text-[var(--theme-text-primary)]">Prévia da alteração anual</p>
+              {annualPreview.status === "BLOCKED" ? (
+                <p className="mt-2 text-amber-200">{annualPreview.message}</p>
+              ) : (
+                <div className="mt-2 grid gap-1 text-text-soft">
+                  <span>Dias restantes: {annualPreview.daysRemaining ?? "-"}</span>
+                  <span>Valor a pagar agora: {formatCurrency(annualPreview.charge)}</span>
+                  <span>Valor previsto na renovação: {annualPreview.renewalTotal === null ? "-" : formatCurrency(annualPreview.renewalTotal)}</span>
+                  <span>{annualPreview.status === "SCHEDULED" ? "A remoção será aplicada na próxima renovação." : "O adicional só será ativado após a confirmação do pagamento."}</span>
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {!status.enabled ? (
             <p className="mt-4 text-sm text-amber-200">
               Billing esta desabilitado neste ambiente. Ative `BILLING_ENABLED=true` para criar checkout.
@@ -361,6 +437,9 @@ export function BillingPanel() {
           ) : null}
           {checkoutMutation.isError ? (
             <p className="mt-4 text-sm text-red-200">{getErrorMessage(checkoutMutation.error)}</p>
+          ) : null}
+          {previewMutation.isError ? (
+            <p className="mt-4 text-sm text-red-200">{getErrorMessage(previewMutation.error)}</p>
           ) : null}
           {checkoutLinks.length > 1 ? (
             <div className="mt-4 grid gap-2 rounded-md border border-amber-300/40 p-3 text-sm">

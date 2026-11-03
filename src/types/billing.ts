@@ -137,12 +137,26 @@ export interface BillingCheckoutResponse {
   checkoutUrls?: string[];
   externalReference: string;
   total?: number;
+  paymentUrl?: string;
+  status?: "PENDING_PAYMENT" | "SCHEDULED" | "APPLIED";
+  preview?: BillingSubscriptionPreview;
+}
+
+export interface BillingSubscriptionPreview {
+  applicable: boolean;
+  status: "READY" | "SCHEDULED" | "BLOCKED" | "NO_CHANGE";
+  daysRemaining: number | null;
+  periodDays: number | null;
+  charge: number;
+  renewalTotal: number | null;
+  message?: string;
 }
 
 export interface BillingCheckoutInput {
   basePlan?: "AGENDORO_MONTHLY" | "AGENDORO_ANNUAL";
   additionalProfessionals?: number;
   whatsappAddon?: boolean;
+  idempotencyKey?: string;
 }
 
 export interface BillingOneTimePurchaseInput {
