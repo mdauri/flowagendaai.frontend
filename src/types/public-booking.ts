@@ -4,6 +4,7 @@ export interface PublicProfessional {
   slug: string;
   tenantId: string;
   tenantTimezone: string;
+  bookingAdvanceWindowDays?: number;
   tenantName: string;
   tenantSlug: string | null;
   tenantLogoUrl: string | null;

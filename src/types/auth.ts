@@ -11,6 +11,7 @@ export interface AuthTenant {
   id: string;
   name: string;
   timezone: string;
+  bookingAdvanceWindowDays?: number;
   slug: string | null;
   logoUrl: string | null;
   coverImageUrl: string | null;

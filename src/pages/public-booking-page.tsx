@@ -183,7 +183,10 @@ export function PublicBookingPage() {
   ) : null;
   const tenantTimezone = professional?.tenantTimezone ?? "UTC";
   const minDate = useMemo(() => DateTime.now().setZone(tenantTimezone).startOf("day"), [tenantTimezone]);
-  const maxDate = useMemo(() => minDate.plus({ days: 30 }), [minDate]);
+  const maxDate = useMemo(
+    () => minDate.plus({ days: professional?.bookingAdvanceWindowDays ?? 30 }),
+    [minDate, professional?.bookingAdvanceWindowDays]
+  );
   const [calendarMonth, setCalendarMonth] = useState(() => minDate.startOf("month"));
   const monthRange = useMemo(() => {
     const monthStart = calendarMonth.startOf("month");

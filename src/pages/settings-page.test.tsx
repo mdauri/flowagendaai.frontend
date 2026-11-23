@@ -224,6 +224,7 @@ describe("SettingsPage", () => {
       expect(tenantService.updateTenant).toHaveBeenCalledWith({
         name: "Updated Studio",
         publicAddress: null,
+        bookingAdvanceWindowDays: 30,
         coverImageUrl: null,
         logoUrl: "https://example.com/logo.png",
       });

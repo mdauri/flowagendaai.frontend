@@ -32,6 +32,9 @@ export function SettingsPage() {
   const [logoUrl, setLogoUrl] = useState<string | null>(
     tenant?.logoUrl ?? null
   );
+  const [bookingAdvanceWindowDays, setBookingAdvanceWindowDays] = useState(
+    tenant?.bookingAdvanceWindowDays ?? 30
+  );
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [coverRemoveError, setCoverRemoveError] = useState<string | null>(null);
@@ -84,6 +87,7 @@ export function SettingsPage() {
         publicAddress: publicAddress.trim() || null,
         coverImageUrl,
         logoUrl,
+        bookingAdvanceWindowDays,
       });
 
       setSaveState("success");
@@ -98,7 +102,7 @@ export function SettingsPage() {
       setSaveError(message);
       setSaveState("error");
     }
-  }, [name, publicAddress, coverImageUrl, logoUrl, auth]);
+  }, [name, publicAddress, coverImageUrl, logoUrl, bookingAdvanceWindowDays, auth]);
 
   if (auth.isBootstrapping || !tenant) {
     return (
@@ -201,6 +205,23 @@ export function SettingsPage() {
           onChange={setPublicAddress}
           disabled={saveState === "saving"}
         />
+
+        <div className="space-y-2">
+          <label htmlFor="booking-advance-window" className="block text-sm font-medium text-text-soft">
+            Antecedência máxima para agendamento
+          </label>
+          <select
+            id="booking-advance-window"
+            value={bookingAdvanceWindowDays}
+            onChange={(event) => setBookingAdvanceWindowDays(Number(event.target.value))}
+            disabled={saveState === "saving"}
+            className="w-full rounded-xl border border-[var(--theme-border-subtle)] bg-[var(--theme-surface-elevated)] px-3 py-2 text-sm text-[var(--theme-text-primary)]"
+          >
+            <option value={30}>30 dias</option>
+            <option value={60}>60 dias</option>
+          </select>
+          <p className="text-xs text-text-soft">Define até quantos dias futuros o cliente poderá visualizar e solicitar horários.</p>
+        </div>
       </section>
 
       {/* Business Hours Section */}

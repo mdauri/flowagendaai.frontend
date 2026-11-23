@@ -14,6 +14,7 @@ export interface UpdateTenantInput {
   reactivationWhatsappEnabled?: boolean;
   reactivationEmailEnabled?: boolean;
   subscriptionClubEnabled?: boolean;
+  bookingAdvanceWindowDays?: number;
 }
 
 export interface UpdateTenantResponse {
@@ -39,6 +40,7 @@ export interface UpdateTenantResponse {
   depositConvenienceFeeEnabled: boolean;
   subscriptionClubAllowed?: boolean;
   subscriptionClubEnabled?: boolean;
+  bookingAdvanceWindowDays?: number;
 }
 
 export interface BookingReminderSettings {
