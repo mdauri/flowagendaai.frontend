@@ -23,8 +23,8 @@ export function BulkActionBar({
       <div className="flex items-center gap-3">
         <AlertCircle className="h-5 w-5 text-amber-400" aria-hidden="true" />
         <span className="font-semibold text-amber-400">
-          {selectedCount} {selectedCount === 1 ? "professional" : "professionals"}{" "}
-          selected
+          {selectedCount} {selectedCount === 1 ? "profissional" : "profissionais"}{" "}
+          selecionado{selectedCount === 1 ? "" : "s"}
         </span>
       </div>
 
@@ -35,7 +35,7 @@ export function BulkActionBar({
           onClick={onClearSelection}
           className="text-white/70 hover:text-white"
         >
-          Clear
+          Limpar
         </Button>
 
         <Button
@@ -45,7 +45,7 @@ export function BulkActionBar({
           className="h-10 px-4"
           disabled={disableAssociate}
         >
-          Associate Selected
+          Associar selecionados
         </Button>
 
         <Button
@@ -55,7 +55,7 @@ export function BulkActionBar({
           className="h-10 px-4 text-white/70 hover:text-white"
           disabled={disableRemove}
         >
-          Remove Selected
+          Remover selecionados
         </Button>
       </div>
     </div>

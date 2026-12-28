@@ -7,10 +7,10 @@ import { Select } from "./flow/select";
 import { useDebounce } from "@/hooks/use-debounce";
 
 const filterOptions = [
-  { label: "All professionals", value: "all" },
-  { label: "Associated only", value: "associated" },
-  { label: "Not associated only", value: "not-associated" },
-  { label: "No services assigned", value: "no-services" },
+  { label: "Todos os profissionais", value: "all" },
+  { label: "Somente associados", value: "associated" },
+  { label: "Somente não associados", value: "not-associated" },
+  { label: "Sem serviços atribuídos", value: "no-services" },
 ];
 
 export function SearchFilter({
@@ -45,11 +45,11 @@ export function SearchFilter({
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-white/55 pointer-events-none" />
         <Input
           type="text"
-          placeholder="Search professionals..."
+          placeholder="Buscar profissionais..."
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           className="pl-10 h-11 text-base bg-white/5 border-white/10"
-          aria-label="Search professionals"
+          aria-label="Buscar profissionais"
         />
       </div>
 
@@ -58,7 +58,7 @@ export function SearchFilter({
           value={filterValue}
           options={filterOptions}
           onValueChange={handleFilterChange}
-          aria-label="Filter professionals"
+          aria-label="Filtrar profissionais"
         />
       </div>
 

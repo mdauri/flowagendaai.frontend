@@ -66,7 +66,7 @@ export function ProfessionalItem({
         )}
         <div className="text-xs text-white/55 mt-1">
           {professional.serviceCount}{" "}
-          {professional.serviceCount === 1 ? "service" : "services"}
+          {professional.serviceCount === 1 ? "serviço" : "serviços"}
         </div>
       </div>
 
@@ -74,16 +74,16 @@ export function ProfessionalItem({
       <div className="flex items-center gap-2 shrink-0">
         {hasNoServices ? (
           <div className="px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
-            No services
+            Nenhum serviço
           </div>
         ) : isAssociated ? (
           <div className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
             <Check className="h-4 w-4" />
-            Associated
+            Associado
           </div>
         ) : (
           <div className="px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-white/55 border border-white/10">
-            Not assigned
+            Não associado
           </div>
         )}
       </div>

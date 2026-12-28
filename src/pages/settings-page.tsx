@@ -94,8 +94,8 @@ export function SettingsPage() {
       // Reset success state after 3 seconds
       setTimeout(() => setSaveState("idle"), 3000);
 
-      // Refetch current user to update auth context
-      auth.refetchCurrentUser();
+      // Refetch current user to update auth context before reporting success.
+      await auth.refetchCurrentUser();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to save settings.";
