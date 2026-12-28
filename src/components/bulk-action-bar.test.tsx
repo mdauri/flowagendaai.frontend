@@ -25,17 +25,17 @@ describe("BulkActionBar", () => {
 
   it("should render with correct selection count", () => {
     render(<BulkActionBar {...defaultProps} />);
-    expect(screen.getByText(/2 professionals selected/)).toBeInTheDocument();
+    expect(screen.getByText(/2 profissionais selecionados/)).toBeInTheDocument();
   });
 
-  it("should render with singular 'professional' when count is 1", () => {
+  it("should render with singular 'profissional' when count is 1", () => {
     render(
       <BulkActionBar
         {...defaultProps}
         selectedCount={1}
       />
     );
-    expect(screen.getByText(/1 professional selected/)).toBeInTheDocument();
+    expect(screen.getByText(/1 profissional selecionado/)).toBeInTheDocument();
   });
 
   it("should call onClearSelection when Clear button clicked", async () => {
@@ -43,7 +43,7 @@ describe("BulkActionBar", () => {
     const onClearSelection = vi.fn();
     render(<BulkActionBar {...defaultProps} onClearSelection={onClearSelection} />);
 
-    await user.click(screen.getByText("Clear"));
+    await user.click(screen.getByText("Limpar"));
     expect(onClearSelection).toHaveBeenCalledTimes(1);
   });
 
@@ -52,7 +52,7 @@ describe("BulkActionBar", () => {
     const onAssociateSelected = vi.fn();
     render(<BulkActionBar {...defaultProps} onAssociateSelected={onAssociateSelected} />);
 
-    await user.click(screen.getByText("Associate Selected"));
+    await user.click(screen.getByText("Associar selecionados"));
     expect(onAssociateSelected).toHaveBeenCalledTimes(1);
   });
 
@@ -61,7 +61,7 @@ describe("BulkActionBar", () => {
     const onRemoveSelected = vi.fn();
     render(<BulkActionBar {...defaultProps} onRemoveSelected={onRemoveSelected} />);
 
-    await user.click(screen.getByText("Remove Selected"));
+    await user.click(screen.getByText("Remover selecionados"));
     expect(onRemoveSelected).toHaveBeenCalledTimes(1);
   });
 

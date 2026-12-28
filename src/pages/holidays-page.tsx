@@ -159,6 +159,11 @@ export function HolidaysPage() {
     }
 
     try {
+      const isOutsideSelectedPeriod = Boolean(
+        (startDateIso && dateIso < startDateIso) ||
+        (endDateIso && dateIso > endDateIso),
+      );
+
       if (editingId) {
         await updateMutation.mutateAsync({
           id: editingId,
@@ -172,6 +177,7 @@ export function HolidaysPage() {
             endTime: form.isFullDay ? null : form.endTime.trim(),
           },
         });
+        await listQuery.refetch();
         toast({ title: "Atualizado", description: "Bloqueio atualizado com sucesso." });
       } else {
         await createMutation.mutateAsync({
@@ -183,7 +189,13 @@ export function HolidaysPage() {
           startTime: form.isFullDay ? null : form.startTime.trim(),
           endTime: form.isFullDay ? null : form.endTime.trim(),
         });
-        toast({ title: "Criado", description: "Bloqueio criado com sucesso." });
+        await listQuery.refetch();
+        toast({
+          title: "Criado",
+          description: isOutsideSelectedPeriod
+            ? "Bloqueio criado. Ele está fora do período selecionado na lista."
+            : "Bloqueio criado com sucesso.",
+        });
       }
 
       setEditingId(null);
@@ -229,6 +241,7 @@ export function HolidaysPage() {
   async function handleDelete(id: string) {
     try {
       await deleteMutation.mutateAsync(id);
+      await listQuery.refetch();
       toast({ title: "Removido", description: "Bloqueio removido com sucesso." });
     } catch (error: unknown) {
       if (error instanceof ApiError) {

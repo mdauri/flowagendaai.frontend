@@ -120,14 +120,14 @@ export function ProfessionalServiceManager() {
           <AlertCircle className="h-12 w-12 text-red-400" />
           <div>
             <h3 className="text-lg font-semibold text-white">
-              Failed to load professionals
+              Não foi possível carregar os profissionais
             </h3>
             <p className="text-sm text-white/55 mt-1">
-              Something went wrong. Please try again.
+              Ocorreu um erro. Tente novamente.
             </p>
           </div>
           <Button variant="primary" size="md" onClick={() => refetch()}>
-            Retry
+            Tentar novamente
           </Button>
         </div>
       </Card>
@@ -155,7 +155,7 @@ export function ProfessionalServiceManager() {
         <div className="flex-1">
           <h1 className="text-xl font-bold text-white">Profissionais</h1>
           <p className="text-sm text-white/55 mt-1">
-            {associatedCount} professionals associated
+            {associatedCount} {associatedCount === 1 ? "profissional associado" : "profissionais associados"}
           </p>
         </div>
       </div>
@@ -212,7 +212,7 @@ export function ProfessionalServiceManager() {
           <div className="flex items-center gap-2">
             {hasPendingChanges && (
               <span className="text-sm text-white/55 mr-2">
-                {selectedProfessionalIds.size} changes pending
+                {selectedProfessionalIds.size} {selectedProfessionalIds.size === 1 ? "alteração pendente" : "alterações pendentes"}
               </span>
             )}
             <Button
@@ -223,7 +223,7 @@ export function ProfessionalServiceManager() {
               className="disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="h-5 w-5 mr-2" />
-              {isSaving ? "Saving..." : "Save Changes"}
+              {isSaving ? "Salvando..." : "Salvar alterações"}
             </Button>
           </div>
         </div>

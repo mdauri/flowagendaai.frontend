@@ -22,14 +22,14 @@ export function ProfessionalList({
           <Users className="h-12 w-12 text-white/30" />
           <div>
             <h3 className="text-lg font-semibold text-white">
-              No professionals found
+              Nenhum profissional encontrado
             </h3>
             <p className="text-sm text-white/55 mt-1">
-              Your tenant does not have any professionals yet.
+              Seu estabelecimento ainda não possui profissionais.
             </p>
           </div>
           <Button variant="primary" size="md" as="a" href="/app/professionals">
-            Add Professional
+            Adicionar profissional
           </Button>
         </div>
       </Card>

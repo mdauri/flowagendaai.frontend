@@ -267,6 +267,27 @@ describe("SettingsPage", () => {
     });
   });
 
+  it("sends the configured 60-day booking window", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SettingsPage />, {
+      route: "/app/settings",
+      withRouter: true,
+    });
+
+    await user.selectOptions(
+      screen.getByLabelText("Antecedência máxima para agendamento"),
+      "60",
+    );
+    await user.click(screen.getByRole("button", { name: "Salvar perfil" }));
+
+    await waitFor(() => {
+      expect(tenantService.updateTenant).toHaveBeenCalledWith(
+        expect.objectContaining({ bookingAdvanceWindowDays: 60 }),
+      );
+    });
+    expect(mockRefetchCurrentUser).toHaveBeenCalled();
+  });
+
   it("displays error message on save failure", async () => {
     vi.mocked(tenantService.updateTenant).mockRejectedValue(
       new Error("Network error")
